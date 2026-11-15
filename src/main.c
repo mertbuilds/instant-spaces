@@ -98,6 +98,47 @@ static void install_signal(int sig) {
     dispatch_resume(src);
 }
 
+static double speed_from_defaults(void) {
+    CFStringRef app = CFSTR("studio.vinena.instant-spaces");
+    CFPreferencesAppSynchronize(app);
+    CFPropertyListRef value = CFPreferencesCopyAppValue(CFSTR("gestureSpeed"), app);
+    if (!value) {
+        return 0;
+    }
+    double speed = 0;
+    bool parsed = false;
+    if (CFGetTypeID(value) == CFNumberGetTypeID()) {
+        parsed = CFNumberGetValue((CFNumberRef)value, kCFNumberDoubleType, &speed);
+    } else if (CFGetTypeID(value) == CFStringGetTypeID()) {
+        char buf[64];
+        if (CFStringGetCString((CFStringRef)value, buf, sizeof(buf), kCFStringEncodingUTF8) && buf[0]) {
+            char *end = NULL;
+            speed = strtod(buf, &end);
+            parsed = end != buf && *end == '\0';
+        }
+    }
+    CFRelease(value);
+    if (!parsed || !(speed > 0)) {
+        log_line("ignoring invalid gestureSpeed default");
+        return 0;
+    }
+    return speed;
+}
+
+static double speed_from_env(void) {
+    const char *speedEnv = getenv("INSTANT_SPACES_SPEED");
+    if (!speedEnv || !*speedEnv) {
+        return 0;
+    }
+    char *end = NULL;
+    double speed = strtod(speedEnv, &end);
+    if (end != speedEnv && *end == '\0' && speed > 0) {
+        return speed;
+    }
+    log_line("ignoring invalid INSTANT_SPACES_SPEED=%s", speedEnv);
+    return 0;
+}
+
 int main(int argc, char **argv) {
     setvbuf(stdout, NULL, _IOLBF, 0);
     setvbuf(stderr, NULL, _IOLBF, 0);
@@ -120,15 +161,17 @@ int main(int argc, char **argv) {
     iss_set_overlay_detection_enabled(true);
     iss_set_switch_callback(on_switch);
 
-    const char *speedEnv = getenv("INSTANT_SPACES_SPEED");
-    if (speedEnv && *speedEnv) {
-        char *end = NULL;
-        double speed = strtod(speedEnv, &end);
-        if (end != speedEnv && *end == '\0' && speed > 0) {
+    double speed = speed_from_defaults();
+    if (speed > 0) {
+        iss_set_gesture_speed(speed);
+        log_line("gesture speed %g (from defaults)", speed);
+    } else {
+        speed = speed_from_env();
+        if (speed > 0) {
             iss_set_gesture_speed(speed);
-            log_line("gesture speed %g", speed);
+            log_line("gesture speed %g (from env)", speed);
         } else {
-            log_line("ignoring invalid INSTANT_SPACES_SPEED=%s", speedEnv);
+            log_line("gesture speed default (instant)");
         }
     }
 
