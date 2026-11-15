@@ -1,0 +1,69 @@
+# instant-spaces
+
+A small private tool for Mert's Mac only. It runs in the background with no window and makes space switching instant, with no slide animation.
+
+## Credit
+
+The core comes from [jurplel/InstantSpaceSwitcher](https://github.com/jurplel/InstantSpaceSwitcher), used without changes in `vendor/iss/`. It is under the MIT license. See `vendor/iss/LICENSE` for the full notice.
+
+## What it does
+
+- Three-finger swipe left or right switches spaces at once.
+- ⌃← and ⌃→ switch spaces at once.
+
+## Install
+
+```sh
+make install
+```
+
+This builds and signs the binary, copies it to `~/Library/Application Support/InstantSpaces/instant-spaces`, copies the LaunchAgent to `~/Library/LaunchAgents/`, and starts it.
+
+## One-time Accessibility step
+
+1. Open System Settings > Privacy & Security > Accessibility.
+2. Click +.
+3. Press ⇧⌘G and paste `~/Library/Application Support/InstantSpaces/instant-spaces`.
+4. Pick `instant-spaces` and turn it on.
+
+Until you do this, the tool logs that it has no permission and launchd tries again every 10 seconds.
+
+A new build installed over the old one keeps this permission, because the signature always uses the same Developer ID and the same identifier (`studio.vinena.instant-spaces`).
+
+## Check
+
+```sh
+"$HOME/Library/Application Support/InstantSpaces/instant-spaces" --check
+tail -f ~/Library/Logs/instant-spaces.log
+```
+
+`--check` prints if the permission is on and the current space number, space count and display.
+
+## Turn off and on
+
+Turn off now:
+
+```sh
+launchctl bootout gui/$(id -u)/studio.vinena.instant-spaces
+```
+
+Turn back on:
+
+```sh
+launchctl bootstrap gui/$(id -u) ~/Library/LaunchAgents/studio.vinena.instant-spaces.plist
+```
+
+## Uninstall
+
+```sh
+make uninstall
+```
+
+This removes the LaunchAgent and the binary. The log file stays in `~/Library/Logs/instant-spaces.log`.
+
+## Settings
+
+Set these in the `EnvironmentVariables` key of the plist:
+
+- `INSTANT_SPACES_HOTKEYS=0` turns off the ⌃← and ⌃→ shortcuts. The swipe stays on.
+- `INSTANT_SPACES_SPEED=<number>` sets the gesture speed. It must be greater than 0.
