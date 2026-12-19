@@ -6,7 +6,7 @@
 	<string>studio.vinena.instant-spaces</string>
 	<key>ProgramArguments</key>
 	<array>
-		<string>/Users/duzgundev/Library/Application Support/InstantSpaces/instant-spaces</string>
+		<string>__HOME__/Library/Application Support/InstantSpaces/instant-spaces</string>
 	</array>
 	<key>RunAtLoad</key>
 	<true/>
@@ -17,9 +17,9 @@
 	<key>ProcessType</key>
 	<string>Interactive</string>
 	<key>StandardOutPath</key>
-	<string>/Users/duzgundev/Library/Logs/instant-spaces.log</string>
+	<string>__HOME__/Library/Logs/instant-spaces.log</string>
 	<key>StandardErrorPath</key>
-	<string>/Users/duzgundev/Library/Logs/instant-spaces.log</string>
+	<string>__HOME__/Library/Logs/instant-spaces.log</string>
 	<key>LimitLoadToSessionType</key>
 	<string>Aqua</string>
 </dict>

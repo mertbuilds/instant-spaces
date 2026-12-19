@@ -1,10 +1,10 @@
 # instant-spaces
 
-A small private tool for Mert's Mac only. It runs in the background with no window and makes space switching instant, with no slide animation.
+A small macOS tool for Apple Silicon. It runs in the background with no window and makes space switching instant, with no slide animation.
 
 ## Credit
 
-The core comes from [jurplel/InstantSpaceSwitcher](https://github.com/jurplel/InstantSpaceSwitcher), used without changes in `vendor/iss/`. It is under the MIT license. See `vendor/iss/LICENSE` for the full notice.
+The core comes from [jurplel/InstantSpaceSwitcher](https://github.com/jurplel/InstantSpaceSwitcher), used without changes in `vendor/iss/`. It is under the MIT license. See `vendor/iss/LICENSE` for the full notice. The rest is MIT too, see `LICENSE`.
 
 ## What it does
 
@@ -14,8 +14,10 @@ The core comes from [jurplel/InstantSpaceSwitcher](https://github.com/jurplel/In
 ## Install
 
 ```sh
-make install
+make install IDENTITY=-
 ```
+
+`IDENTITY=-` signs ad hoc. To sign with your own Developer ID, pass `IDENTITY="Developer ID Application: …"`.
 
 This builds and signs the binary, copies it to `~/Library/Application Support/InstantSpaces/instant-spaces`, copies the LaunchAgent to `~/Library/LaunchAgents/`, and starts it.
 
@@ -28,7 +30,7 @@ This builds and signs the binary, copies it to `~/Library/Application Support/In
 
 Until you do this, the tool logs that it has no permission and launchd tries again every 10 seconds.
 
-A new build installed over the old one keeps this permission, because the signature always uses the same Developer ID and the same identifier (`studio.vinena.instant-spaces`).
+With a Developer ID, a new build installed over the old one keeps this permission. With `IDENTITY=-`, each rebuild needs the permission turned off and on again.
 
 ## Check
 

@@ -14,7 +14,7 @@ mkdir -p "$DEST_DIR" "${HOME:?}/Library/LaunchAgents"
 cp "$REPO/build/instant-spaces" "$DEST_BIN.new"
 mv -f "$DEST_BIN.new" "$DEST_BIN"
 codesign --verify --strict -v "$DEST_BIN"
-cp "$PLIST_SRC" "$PLIST_DEST"
+sed "s|__HOME__|${HOME:?}|g" "$PLIST_SRC" > "$PLIST_DEST"
 
 if launchctl print "$DOMAIN/$LABEL" >/dev/null 2>&1; then
     launchctl kickstart -k "$DOMAIN/$LABEL"

@@ -3,7 +3,7 @@ CFLAGS := -O2 -Wall -arch arm64 -Ivendor/iss -Ivendor/iss/include
 FRAMEWORKS := -framework ApplicationServices -framework CoreFoundation -framework CoreGraphics
 SRCS := src/main.c vendor/iss/ISS.c vendor/iss/event_serialize.c
 BIN := build/instant-spaces
-IDENTITY := Developer ID Application: Mert Duzgun (3HGP3W3TLD)
+IDENTITY ?= Developer ID Application: Mert Duzgun (3HGP3W3TLD)
 
 .PHONY: build sign install uninstall clean
 
